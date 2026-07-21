@@ -1,0 +1,17 @@
+# Node modules
+node_modules/
+
+# Environment files
+.env
+
+# Logs
+*.log
+
+# Build files
+dist/
+
+# Mac files
+.DS_Store
+
+# VS Code
+.vscode/
