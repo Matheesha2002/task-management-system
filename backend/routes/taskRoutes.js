@@ -3,7 +3,6 @@ const express = require("express");
 const router = express.Router();
 
 
-
 const {
 
     getTasks,
@@ -16,56 +15,43 @@ const {
 
     deleteTask,
 
-    searchTasks
+    getDashboard
 
 
-} = require("../controllers/taskController");
-
-
-
-
-
-// SEARCH TASK
-
-router.get("/search", searchTasks);
-
-
-
-
-// GET ALL TASKS
-
-router.get("/", getTasks);
-
-
-
-
-// GET SINGLE TASK
-
-router.get("/:id", getTaskById);
-
-
-
-
-// CREATE TASK
-
-router.post("/", createTask);
-
-
-
-
-// UPDATE TASK
-
-router.put("/:id", updateTask);
-
-
-
-
-// DELETE TASK
-
-router.delete("/:id", deleteTask);
+}=require("../controllers/taskController");
 
 
 
 
 
-module.exports = router;
+// Get all tasks
+router.get("/",getTasks);
+
+
+
+// Get one task
+router.get("/:id",getTaskById);
+
+
+
+// Create task
+router.post("/",createTask);
+
+
+
+// Update task
+router.put("/:id",updateTask);
+
+
+
+// Delete task
+router.delete("/:id",deleteTask);
+
+
+
+// Dashboard
+router.get("/dashboard",getDashboard);
+
+
+
+module.exports=router;

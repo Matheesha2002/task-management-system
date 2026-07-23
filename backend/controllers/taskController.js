@@ -1,82 +1,103 @@
 const db = require("../config/db");
 
 
-// ======================
+// =========================
+// CREATE TASK
+// =========================
+const createTask = (req, res) => {
+
+    const {
+        title,
+        description,
+        priority,
+        due_date
+    } = req.body;
+
+
+    if (!title || !priority || !due_date) {
+
+        return res.status(400).json({
+            message: "Title, Priority and Due Date are required"
+        });
+
+    }
+
+
+    const priorities = [
+        "Low",
+        "Medium",
+        "High"
+    ];
+
+
+    if (!priorities.includes(priority)) {
+
+        return res.status(400).json({
+            message: "Invalid Priority"
+        });
+
+    }
+
+
+    const sql = `
+    INSERT INTO tasks
+    (title, description, priority, due_date)
+    VALUES (?, ?, ?, ?)
+    `;
+
+
+    db.query(
+        sql,
+        [
+            title,
+            description,
+            priority,
+            due_date
+        ],
+        (err, result) => {
+
+            if (err) {
+
+                return res.status(500).json({
+                    message: err.message
+                });
+
+            }
+
+
+            res.json({
+
+                message:"Task Created",
+                id: result.insertId
+
+            });
+
+
+        }
+    );
+
+};
+
+
+
+
+
+// =========================
 // GET ALL TASKS
-// ======================
+// =========================
+const getTasks = (req,res)=>{
 
 
-
-const getTasks = (req, res) => {
-
-    const { status, priority, sort } = req.query;
+    const sql="SELECT * FROM tasks";
 
 
-    let sql = "SELECT * FROM tasks WHERE 1=1";
-
-
-    let values = [];
-
-
-    // Filter by Status
-
-    if(status){
-
-        sql += " AND status = ?";
-
-        values.push(status);
-
-    }
-
-
-
-    // Filter by Priority
-
-    if(priority){
-
-        sql += " AND priority = ?";
-
-        values.push(priority);
-
-    }
-
-
-
-
-    // Sorting
-
-    if(sort === "newest"){
-
-        sql += " ORDER BY created_at DESC";
-
-    }
-
-
-    else if(sort === "oldest"){
-
-        sql += " ORDER BY created_at ASC";
-
-    }
-
-
-    else if(sort === "dueDate"){
-
-        sql += " ORDER BY due_date ASC";
-
-    }
-
-
-
-
-    db.query(sql, values, (err, result)=>{
+    db.query(sql,(err,result)=>{
 
 
         if(err){
 
             return res.status(500).json({
-
-                message: err.message
-
+                message:err.message
             });
 
         }
@@ -94,152 +115,50 @@ const getTasks = (req, res) => {
 
 
 
-// ======================
+
+// =========================
 // GET SINGLE TASK
-// ======================
-
-const getTaskById = (req, res) => {
-
-
-    const { id } = req.params;
+// =========================
+const getTaskById = (req,res)=>{
 
 
-    const sql = "SELECT * FROM tasks WHERE id=?";
+    const id=req.params.id;
 
 
-    db.query(sql, [id], (err, result) => {
-
-
-        if (err) {
-
-            return res.status(500).json({
-                message: err.message
-            });
-
-        }
-
-
-        if(result.length === 0){
-
-            return res.status(404).json({
-                message:"Task not found"
-            });
-
-        }
-
-
-        res.json(result[0]);
-
-
-    });
-
-
-};
-
-
-
-
-
-
-// ======================
-// CREATE TASK
-// ======================
-
-const createTask = (req, res) => {
-
-
-    const {
-        title,
-        description,
-        priority,
-        due_date
-    } = req.body;
-
-
-
-    // Validation
-
-    if(!title || !priority || !due_date){
-
-        return res.status(400).json({
-
-            message:"Title, Priority and Due Date are required"
-
-        });
-
-    }
-
-
-
-    const validPriority = ["Low","Medium","High"];
-
-
-    if(!validPriority.includes(priority)){
-
-
-        return res.status(400).json({
-
-            message:"Priority must be Low, Medium or High"
-
-        });
-
-
-    }
-
-
-
-
-    const sql = `
-    INSERT INTO tasks
-    (title, description, priority, due_date)
-    VALUES (?,?,?,?)
-    `;
-
+    const sql=
+    "SELECT * FROM tasks WHERE id=?";
 
 
     db.query(
-
         sql,
-
-        [
-            title,
-            description,
-            priority,
-            due_date
-        ],
-
-
+        [id],
         (err,result)=>{
 
 
             if(err){
 
                 return res.status(500).json({
-
                     message:err.message
-
                 });
 
             }
 
 
 
-            res.json({
+            if(result.length===0){
 
-                message:"Task Created",
+                return res.status(404).json({
+                    message:"Task Not Found"
+                });
 
-                id:result.insertId
-
-            });
+            }
 
 
+
+            res.json(result[0]);
 
         }
-
-
-
     );
-
 
 
 };
@@ -250,14 +169,13 @@ const createTask = (req, res) => {
 
 
 
-// ======================
+// =========================
 // UPDATE TASK
-// ======================
-
+// =========================
 const updateTask = (req,res)=>{
 
 
-    const {id}=req.params;
+    const id=req.params.id;
 
 
     const {
@@ -266,11 +184,11 @@ const updateTask = (req,res)=>{
         priority,
         status,
         due_date
-    } = req.body;
+
+    }=req.body;
 
 
 
-    // Validation
 
     if(!title || !priority || !status || !due_date){
 
@@ -286,47 +204,7 @@ const updateTask = (req,res)=>{
 
 
 
-    const validPriority = ["Low","Medium","High"];
-
-
-    const validStatus = [
-        "Pending",
-        "In Progress",
-        "Completed"
-    ];
-
-
-
-    if(!validPriority.includes(priority)){
-
-
-        return res.status(400).json({
-
-            message:"Invalid Priority"
-
-        });
-
-
-    }
-
-
-
-    if(!validStatus.includes(status)){
-
-
-        return res.status(400).json({
-
-            message:"Invalid Status"
-
-        });
-
-
-    }
-
-
-
-
-    const sql = `
+    const sql=`
 
     UPDATE tasks SET
 
@@ -347,12 +225,14 @@ const updateTask = (req,res)=>{
         sql,
 
         [
+
             title,
             description,
             priority,
             status,
             due_date,
             id
+
         ],
 
 
@@ -362,9 +242,7 @@ const updateTask = (req,res)=>{
             if(err){
 
                 return res.status(500).json({
-
                     message:err.message
-
                 });
 
             }
@@ -382,6 +260,58 @@ const updateTask = (req,res)=>{
         }
 
 
+    );
+
+
+};
+
+
+
+
+
+
+
+// =========================
+// DELETE TASK
+// =========================
+const deleteTask=(req,res)=>{
+
+
+    const id=req.params.id;
+
+
+    const sql=
+    "DELETE FROM tasks WHERE id=?";
+
+
+
+    db.query(
+
+        sql,
+
+        [id],
+
+        (err,result)=>{
+
+
+            if(err){
+
+                return res.status(500).json({
+                    message:err.message
+                });
+
+            }
+
+
+
+            res.json({
+
+                message:"Task Deleted"
+
+            });
+
+
+        }
 
     );
 
@@ -394,21 +324,32 @@ const updateTask = (req,res)=>{
 
 
 
-// ======================
-// DELETE TASK
-// ======================
-
-const deleteTask=(req,res)=>{
-
-
-    const {id}=req.params;
+// =========================
+// DASHBOARD
+// =========================
+const getDashboard=(req,res)=>{
 
 
-    const sql="DELETE FROM tasks WHERE id=?";
+    const sql=`
+
+    SELECT
+
+    COUNT(*) AS total,
+
+    SUM(status='Pending') AS pending,
+
+    SUM(status='In Progress') AS inProgress,
+
+    SUM(status='Completed') AS completed
+
+
+    FROM tasks
+
+    `;
 
 
 
-    db.query(sql,[id],(err,result)=>{
+    db.query(sql,(err,result)=>{
 
 
         if(err){
@@ -420,9 +361,17 @@ const deleteTask=(req,res)=>{
         }
 
 
+
         res.json({
 
-            message:"Task Deleted"
+            total:result[0].total || 0,
+
+            pending:result[0].pending || 0,
+
+            inProgress:result[0].inProgress || 0,
+
+            completed:result[0].completed || 0
+
 
         });
 
@@ -438,75 +387,18 @@ const deleteTask=(req,res)=>{
 
 
 
+module.exports={
 
-
-
-// ======================
-// SEARCH TASK
-// ======================
-
-const searchTasks = (req,res)=>{
-
-
-    const {title}=req.query;
-
-
-    const sql =
-    "SELECT * FROM tasks WHERE title LIKE ?";
-
-
-
-    db.query(
-
-        sql,
-
-        [`%${title}%`],
-
-
-        (err,result)=>{
-
-
-            if(err){
-
-                return res.status(500).json({
-                    message:err.message
-                });
-
-            }
-
-
-            res.json(result);
-
-
-        }
-
-
-    );
-
-
-};
-
-
-
-
-
-
-
-
-module.exports = {
-
+    createTask,
 
     getTasks,
 
     getTaskById,
 
-    createTask,
-
     updateTask,
 
     deleteTask,
 
-    searchTasks
-
+    getDashboard
 
 };
