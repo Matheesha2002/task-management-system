@@ -9,19 +9,18 @@ function CreateTask(){
     const navigate = useNavigate();
 
 
+    const [title,setTitle] = useState("");
 
-    const [title,setTitle]=useState("");
+    const [description,setDescription] = useState("");
 
-    const [description,setDescription]=useState("");
+    const [priority,setPriority] = useState("High");
 
-    const [priority,setPriority]=useState("High");
+    const [dueDate,setDueDate] = useState("");
 
-    const [dueDate,setDueDate]=useState("");
 
 
 
     const handleSubmit = async(e)=>{
-
 
         e.preventDefault();
 
@@ -30,36 +29,17 @@ function CreateTask(){
         if(title.trim()===""){
 
             alert("Title is required");
-
             return;
 
         }
-
 
 
         if(dueDate===""){
 
             alert("Due date is required");
-
             return;
 
         }
-
-
-
-        const today =
-        new Date().toISOString().split("T")[0];
-
-
-
-        if(dueDate < today){
-
-            alert("Due date cannot be earlier than today");
-
-            return;
-
-        }
-
 
 
 
@@ -69,11 +49,8 @@ function CreateTask(){
             await API.post("/tasks",{
 
                 title,
-
                 description,
-
                 priority,
-
                 due_date:dueDate
 
             });
@@ -99,10 +76,10 @@ function CreateTask(){
 
 
 
-
     return(
 
-        <div>
+
+        <div style={styles.container}>
 
 
             <h1>
@@ -111,10 +88,16 @@ function CreateTask(){
 
 
 
-            <form onSubmit={handleSubmit}>
+            <form 
+            style={styles.form}
+            onSubmit={handleSubmit}
+            >
+
 
 
                 <input
+
+                style={styles.input}
 
                 type="text"
 
@@ -128,12 +111,9 @@ function CreateTask(){
 
 
 
-                <br/><br/>
-
-
-
-
                 <textarea
+
+                style={styles.input}
 
                 placeholder="Description"
 
@@ -145,12 +125,10 @@ function CreateTask(){
 
 
 
-                <br/><br/>
-
-
-
 
                 <select
+
+                style={styles.input}
 
                 value={priority}
 
@@ -158,23 +136,31 @@ function CreateTask(){
 
                 >
 
-                    <option>High</option>
 
-                    <option>Medium</option>
+                    <option>
+                        High
+                    </option>
 
-                    <option>Low</option>
+
+                    <option>
+                        Medium
+                    </option>
+
+
+                    <option>
+                        Low
+                    </option>
 
 
                 </select>
 
 
 
-                <br/><br/>
-
-
 
 
                 <input
+
+                style={styles.input}
 
                 type="date"
 
@@ -186,12 +172,12 @@ function CreateTask(){
 
 
 
-                <br/><br/>
 
 
-
-
-                <button type="submit">
+                <button
+                style={styles.button}
+                type="submit"
+                >
 
                     Save Task
 
@@ -199,16 +185,87 @@ function CreateTask(){
 
 
 
+
+                <button
+
+                style={styles.cancel}
+
+                type="button"
+
+                onClick={()=>navigate("/tasks")}
+
+                >
+
+                    Cancel
+
+                </button>
+
+
+
+
             </form>
 
 
-
         </div>
+
 
     );
 
 
 }
+
+
+
+const styles={
+
+
+container:{
+
+    padding:"40px",
+    textAlign:"center",
+    fontFamily:"Arial"
+
+},
+
+
+form:{
+
+    width:"350px",
+    margin:"auto",
+    display:"flex",
+    flexDirection:"column",
+    gap:"15px"
+
+},
+
+
+input:{
+
+    padding:"12px",
+    borderRadius:"8px",
+    border:"1px solid #ccc"
+
+},
+
+
+button:{
+
+    padding:"12px",
+    cursor:"pointer"
+
+},
+
+
+cancel:{
+
+    padding:"12px",
+    cursor:"pointer"
+
+}
+
+
+};
+
 
 
 export default CreateTask;

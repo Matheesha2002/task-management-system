@@ -1,32 +1,29 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate,useParams } from "react-router-dom";
 import API from "../api/api";
 
 
-function EditTask() {
+function EditTask(){
 
 
-    const { id } = useParams();
+    const {id}=useParams();
 
-    const navigate = useNavigate();
-
-
-
-    const [title, setTitle] = useState("");
-
-    const [description, setDescription] = useState("");
-
-    const [priority, setPriority] = useState("High");
-
-    const [status, setStatus] = useState("Pending");
-
-    const [dueDate, setDueDate] = useState("");
+    const navigate=useNavigate();
 
 
 
+    const [title,setTitle]=useState("");
+
+    const [description,setDescription]=useState("");
+
+    const [priority,setPriority]=useState("High");
+
+    const [status,setStatus]=useState("Pending");
+
+    const [dueDate,setDueDate]=useState("");
 
 
-    // Get Task Details
+
 
     useEffect(()=>{
 
@@ -37,14 +34,13 @@ function EditTask() {
 
 
 
-
-    const getTask = async()=>{
+    const getTask=async()=>{
 
 
         try{
 
 
-            const res = await API.get(`/tasks/${id}`);
+            const res=await API.get(`/tasks/${id}`);
 
 
             setTitle(res.data.title);
@@ -56,20 +52,14 @@ function EditTask() {
             setStatus(res.data.status);
 
 
-
-            const date =
-            res.data.due_date.split("T")[0];
-
-
-            setDueDate(date);
-
+            setDueDate(
+                res.data.due_date.split("T")[0]
+            );
 
 
         }catch(error){
 
-
             console.log(error);
-
 
         }
 
@@ -80,96 +70,10 @@ function EditTask() {
 
 
 
-
-
-    // Update Task
-
-    const handleSubmit = async(e)=>{
+    const handleSubmit=async(e)=>{
 
 
         e.preventDefault();
-
-
-
-
-        // Validation
-
-        if(title.trim()===""){
-
-
-            alert("Title is required");
-
-            return;
-
-
-        }
-
-
-
-
-
-        if(dueDate===""){
-
-
-            alert("Due date is required");
-
-            return;
-
-
-        }
-
-
-
-
-
-        const today =
-        new Date()
-        .toISOString()
-        .split("T")[0];
-
-
-
-
-
-        if(dueDate < today){
-
-
-            alert("Due date cannot be earlier than today");
-
-            return;
-
-
-        }
-
-
-
-
-
-        if(!priority){
-
-
-            alert("Priority is required");
-
-            return;
-
-
-        }
-
-
-
-
-
-        if(!status){
-
-
-            alert("Status is required");
-
-            return;
-
-
-        }
-
-
 
 
 
@@ -187,33 +91,25 @@ function EditTask() {
 
                 status,
 
-                due_date: dueDate
+                due_date:dueDate
 
 
             });
 
 
 
-
-
-            alert("Task Updated Successfully");
-
+            alert("Task Updated");
 
 
             navigate("/tasks");
 
 
 
-
-
         }catch(error){
-
 
             console.log(error);
 
-
         }
-
 
 
     };
@@ -223,10 +119,10 @@ function EditTask() {
 
 
 
+    return(
 
-    return (
 
-        <div>
+        <div style={styles.container}>
 
 
             <h1>
@@ -235,193 +131,147 @@ function EditTask() {
 
 
 
+            <form
 
+            style={styles.form}
 
-            <form onSubmit={handleSubmit}>
+            onSubmit={handleSubmit}
 
+            >
 
 
-                <input
 
-                type="text"
+            <input
 
-                placeholder="Task Title"
+            style={styles.input}
 
-                value={title}
+            value={title}
 
-                onChange={
-                    (e)=>setTitle(e.target.value)
-                }
+            onChange={(e)=>setTitle(e.target.value)}
 
-                />
+            />
 
 
 
-                <br/><br/>
+            <textarea
 
+            style={styles.input}
 
+            value={description}
 
+            onChange={(e)=>setDescription(e.target.value)}
 
+            />
 
-                <textarea
 
 
-                placeholder="Description"
 
+            <select
 
-                value={description}
+            style={styles.input}
 
+            value={priority}
 
-                onChange={
-                    (e)=>setDescription(e.target.value)
-                }
+            onChange={(e)=>setPriority(e.target.value)}
 
+            >
 
-                />
+                <option>
+                    High
+                </option>
 
+                <option>
+                    Medium
+                </option>
 
 
+                <option>
+                    Low
+                </option>
 
-                <br/><br/>
 
+            </select>
 
 
 
 
-                <select
 
+            <select
 
-                value={priority}
+            style={styles.input}
 
+            value={status}
 
-                onChange={
-                    (e)=>setPriority(e.target.value)
-                }
+            onChange={(e)=>setStatus(e.target.value)}
 
+            >
 
-                >
 
+                <option>
+                    Pending
+                </option>
 
-                    <option value="High">
-                        High
-                    </option>
 
+                <option>
+                    In Progress
+                </option>
 
-                    <option value="Medium">
-                        Medium
-                    </option>
 
+                <option>
+                    Completed
+                </option>
 
-                    <option value="Low">
-                        Low
-                    </option>
 
+            </select>
 
-                </select>
 
 
 
 
+            <input
 
-                <br/><br/>
+            style={styles.input}
 
+            type="date"
 
+            value={dueDate}
 
+            onChange={(e)=>setDueDate(e.target.value)}
 
+            />
 
 
-                <select
 
 
-                value={status}
 
+            <button
 
-                onChange={
-                    (e)=>setStatus(e.target.value)
-                }
+            style={styles.button}
 
+            type="submit"
 
-                >
+            >
 
+                Update Task
 
-                    <option value="Pending">
-                        Pending
-                    </option>
+            </button>
 
 
-                    <option value="In Progress">
-                        In Progress
-                    </option>
 
 
-                    <option value="Completed">
-                        Completed
-                    </option>
+            <button
 
+            style={styles.cancel}
 
-                </select>
+            type="button"
 
+            onClick={()=>navigate("/tasks")}
 
+            >
 
+                Cancel
 
-
-                <br/><br/>
-
-
-
-
-
-
-                <input
-
-
-                type="date"
-
-
-                value={dueDate}
-
-
-                onChange={
-                    (e)=>setDueDate(e.target.value)
-                }
-
-
-                />
-
-
-
-
-
-
-                <br/><br/>
-
-
-
-
-
-                <button type="submit">
-
-                    Update Task
-
-                </button>
-
-
-
-
-
-                <button
-
-                type="button"
-
-                onClick={()=>navigate("/tasks")}
-
-                >
-
-                    Cancel
-
-                </button>
-
-
+            </button>
 
 
 
@@ -429,14 +279,67 @@ function EditTask() {
 
 
 
-
-
         </div>
+
 
     );
 
 
 }
+
+
+
+
+const styles={
+
+
+container:{
+
+    padding:"40px",
+    textAlign:"center",
+    fontFamily:"Arial"
+
+},
+
+
+form:{
+
+    width:"350px",
+    margin:"auto",
+    display:"flex",
+    flexDirection:"column",
+    gap:"15px"
+
+},
+
+
+input:{
+
+    padding:"12px",
+    border:"1px solid #ccc",
+    borderRadius:"8px"
+
+},
+
+
+button:{
+
+    padding:"12px",
+    cursor:"pointer"
+
+},
+
+
+cancel:{
+
+    padding:"12px",
+    cursor:"pointer"
+
+}
+
+
+};
+
 
 
 export default EditTask;

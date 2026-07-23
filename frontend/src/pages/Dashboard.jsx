@@ -8,35 +8,32 @@ function Dashboard() {
     const navigate = useNavigate();
 
 
-    const [data,setData] = useState({
-
-        total:0,
-        pending:0,
-        inProgress:0,
-        completed:0
-
+    const [data, setData] = useState({
+        total: 0,
+        pending: 0,
+        inProgress: 0,
+        completed: 0
     });
 
 
 
-    useEffect(()=>{
+    useEffect(() => {
 
         getDashboard();
 
-    },[]);
+    }, []);
 
 
 
-    const getDashboard = async()=>{
+    const getDashboard = async () => {
 
-        try{
+        try {
 
             const res = await API.get("/tasks/dashboard");
 
             setData(res.data);
 
-
-        }catch(error){
+        } catch (error) {
 
             console.log(error);
 
@@ -46,8 +43,7 @@ function Dashboard() {
 
 
 
-
-    const logout = ()=>{
+    const logout = () => {
 
         localStorage.removeItem("token");
 
@@ -57,10 +53,9 @@ function Dashboard() {
 
 
 
-
     return (
 
-        <div>
+        <div style={styles.container}>
 
 
             <h1>
@@ -68,51 +63,55 @@ function Dashboard() {
             </h1>
 
 
-
-            <button onClick={logout}>
+            <button 
+                style={styles.logout}
+                onClick={logout}
+            >
                 Logout
             </button>
 
 
 
-            <hr />
+            <div style={styles.cardContainer}>
+
+
+                <div style={styles.card}>
+                    <h3>Total Tasks</h3>
+                    <h2>{data.total}</h2>
+                </div>
 
 
 
-            <h3>
-                Total Tasks : {data.total}
-            </h3>
+                <div style={styles.card}>
+                    <h3>Pending</h3>
+                    <h2>{data.pending}</h2>
+                </div>
 
 
 
-            <h3>
-                Pending : {data.pending}
-            </h3>
+                <div style={styles.card}>
+                    <h3>In Progress</h3>
+                    <h2>{data.inProgress}</h2>
+                </div>
 
 
 
-            <h3>
-                In Progress : {data.inProgress}
-            </h3>
+                <div style={styles.card}>
+                    <h3>Completed</h3>
+                    <h2>{data.completed}</h2>
+                </div>
 
 
+            </div>
 
-            <h3>
-                Completed : {data.completed}
-            </h3>
-
-
-
-
-            <br/>
 
 
             <button
-            onClick={()=>navigate("/tasks")}
+                style={styles.button}
+                onClick={() => navigate("/tasks")}
             >
                 View Tasks
             </button>
-
 
 
         </div>
@@ -120,6 +119,61 @@ function Dashboard() {
     );
 
 }
+
+
+
+const styles = {
+
+
+    container: {
+
+        textAlign:"center",
+        padding:"40px",
+        fontFamily:"Arial"
+
+    },
+
+
+    cardContainer: {
+
+        display:"flex",
+        justifyContent:"center",
+        gap:"20px",
+        marginTop:"30px",
+        flexWrap:"wrap"
+
+    },
+
+
+    card: {
+
+        width:"180px",
+        padding:"20px",
+        border:"1px solid #ddd",
+        borderRadius:"10px",
+        boxShadow:"0 2px 8px rgba(0,0,0,0.1)"
+
+    },
+
+
+    button: {
+
+        marginTop:"30px",
+        padding:"12px 25px",
+        cursor:"pointer"
+
+    },
+
+
+    logout: {
+
+        padding:"10px 20px",
+        cursor:"pointer"
+
+    }
+
+
+};
 
 
 export default Dashboard;

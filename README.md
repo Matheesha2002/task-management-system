@@ -264,7 +264,27 @@ Stores task details including:
 - Status
 - Due Date
 
+## Screenshots
 
+
+### Login Page
+
+![Login](screenshots/login.png)
+
+
+### Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+
+### Task List
+
+![Tasks](screenshots/tasks.png)
+
+
+### Create Task
+
+![Create Task](screenshots/create-task.png)
 
 # Author
 
